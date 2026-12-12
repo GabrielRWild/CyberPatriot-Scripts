@@ -14,64 +14,6 @@
 
 #!/bin/bash
 
-# Function to check if a user exists
-user_exists() {
-    id "$1" &>/dev/null
-}
-
-#Function to check if a user is an admin 
-is_admin() {
-    groups "$1" | grep -qE '(^| )sudo( |$)|(^| )admin( |$)'
-}       
-
-# Function to change a user's password
-change_password() {
-    echo "$1:!Q@W#E$R%T6y7u8i9o0p" | chpasswd
-}       
-
-# Main script
-echo "Enter valid usernames (space-separated):"
-read -r valid_users 
-
-echo "Enter valid admin usernames (space-separated):"
-read -r valid_admins
-
-# Check for unauthorized users
-unauthorized_users=()
-for user in $(cut -d: -f1 /etc/passwd); do
-    if ! [[ " ${valid_users[@]} " =~ " ${user} " ]] && ! [[ " ${valid_admins[@]} " =~ " ${user} " ]]; then
-        unauthorized_users+=("$user")
-    fi
-done
-
-# Print unauthorized users and commands to remove them
-if [ ${#unauthorized_users[@]} -gt 0 ]; then
-    echo "Unauthorized users found:"
-    for user in "${unauthorized_users[@]}"; do
-        echo "$user"
-    done
-    echo "Commands to remove unauthorized users:"
-    for user in "${unauthorized_users[@]}"; do
-        echo "sudo deluser --remove-home $user"
-    done
-else
-    echo "No unauthorized users found."
-fi 
-
-# Change passwords for all users
-for user in $(cut -d: -f1 /etc/passwd); do
-    change_password "$user"
-done       
-
-
-# Call the Hacking_software.sh script to check for forbidden hacking software--------------------------------------------------
-if [ -f "./Hacking_software.sh" ]; then
-    echo "Running Hacking_software.sh to check for forbidden hacking software..."
-    bash ./Hacking_software.sh
-else
-    echo "Hacking_software.sh script not found."                
-
-fi
 
 # Call the update.sh script to update and upgrade the system and install additional software-------------------------------------------------
 if [ -f "./update.sh" ]; then
