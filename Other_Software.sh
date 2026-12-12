@@ -22,7 +22,6 @@ purge_software() {
 software_list=(
     "nmap"
     "zenmap"
-    "apache2"
     "nginx"
     "lighttpd"
     "wireshark"
